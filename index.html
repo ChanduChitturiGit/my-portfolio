@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Chandu Chitturi — Full-Stack Engineer</title>
+<meta name="description" content="Chandu Chitturi — Full-stack engineer building scalable APIs and responsive UIs with Node.js, NestJS, Angular and React. Hyderabad, India." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ============ tokens — palette borrowed from the editor he stares at all day ============ */
+:root{
+  --bg:#0B0E14;
+  --surface:#11151F;
+  --surface-2:#151A26;
+  --line:#1F2634;
+  --text:#A9B4C6;
+  --text-dim:#6B7689;
+  --heading:#EDF1F8;
+  --amber:#FFB454;      /* functions */
+  --teal:#59C2FF;       /* keywords  */
+  --green:#AAD94C;      /* strings   */
+  --purple:#D2A6FF;     /* constants */
+  --coral:#F07178;      /* props     */
+  --radius:14px;
+  --display:'Archivo',sans-serif;
+  --body:'Instrument Sans',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:var(--body);
+  font-size:1.0625rem;
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:rgba(255,180,84,.25);color:var(--heading)}
+a{color:var(--teal);text-decoration:none}
+a:focus-visible,button:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:4px}
+img{max-width:100%}
+
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* ============ subtle grid backdrop ============ */
+.backdrop{
+  position:fixed;inset:0;z-index:-1;
+  background-image:
+    linear-gradient(rgba(89,194,255,.035) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(89,194,255,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 90% 60% at 50% 0%,#000 30%,transparent 75%);
+}
+
+/* ============ nav ============ */
+nav{
+  position:sticky;top:0;z-index:50;
+  backdrop-filter:blur(14px);
+  background:rgba(11,14,20,.78);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+.logo{font-family:var(--mono);font-weight:700;color:var(--heading);font-size:1rem;letter-spacing:.02em}
+.logo span{color:var(--amber)}
+.nav-links{display:flex;gap:28px;list-style:none}
+.nav-links a{font-family:var(--mono);font-size:.8125rem;color:var(--text)}
+.nav-links a:hover{color:var(--amber)}
+.menu-btn{display:none;background:none;border:1px solid var(--line);color:var(--heading);font-family:var(--mono);font-size:.8rem;padding:8px 14px;border-radius:8px;cursor:pointer}
+
+/* ============ hero ============ */
+.hero{padding:clamp(56px,9vw,120px) 0 clamp(48px,7vw,96px)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(32px,5vw,64px);align-items:center}
+.eyebrow{
+  font-family:var(--mono);font-size:.8125rem;color:var(--green);
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:22px;
+}
+.eyebrow::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green);animation:pulse 2.2s infinite}
+@keyframes pulse{50%{opacity:.35}}
+h1{
+  font-family:var(--display);font-weight:900;color:var(--heading);
+  font-size:clamp(2.6rem,7.2vw,4.9rem);
+  line-height:1.02;letter-spacing:-.035em;
+  margin-bottom:22px;
+}
+h1 em{font-style:normal;color:var(--amber)}
+.hero-sub{font-size:clamp(1rem,1.6vw,1.1875rem);max-width:46ch;margin-bottom:34px}
+.hero-sub strong{color:var(--heading);font-weight:600}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  font-family:var(--mono);font-size:.875rem;font-weight:500;
+  padding:13px 24px;border-radius:10px;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .15s ease,box-shadow .15s ease,background .15s ease;
+}
+.btn-primary{background:var(--amber);color:#1A1206}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(255,180,84,.28)}
+.btn-ghost{border:1px solid var(--line);color:var(--heading);background:var(--surface)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+
+/* ============ editor window (signature) ============ */
+.editor{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  box-shadow:0 24px 70px rgba(0,0,0,.5);
+  overflow:hidden;
+  font-family:var(--mono);
+  font-size:clamp(.74rem,1.35vw,.875rem);
+}
+.editor-bar{
+  display:flex;align-items:center;gap:8px;
+  padding:12px 16px;border-bottom:1px solid var(--line);background:var(--surface-2);
+}
+.dot{width:11px;height:11px;border-radius:50%}
+.dot:nth-child(1){background:#FF5F57}.dot:nth-child(2){background:#FEBC2E}.dot:nth-child(3){background:#28C840}
+.editor-tab{margin-left:12px;color:var(--text-dim);font-size:.78em}
+.editor-tab b{color:var(--text);font-weight:500}
+.editor-body{padding:20px 18px;line-height:1.85;min-height:285px}
+.ln{color:#39414F;display:inline-block;width:2ch;margin-right:14px;text-align:right;user-select:none}
+.tk-kw{color:var(--teal)}
+.tk-var{color:var(--heading)}
+.tk-prop{color:var(--coral)}
+.tk-str{color:var(--green)}
+.tk-num{color:var(--purple)}
+.tk-bool{color:var(--purple)}
+.tk-pun{color:var(--text-dim)}
+.cursor{display:inline-block;width:8px;height:1.1em;background:var(--amber);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* ---- code / eye view toggle ---- */
+.view-toggle{
+  margin-left:auto;display:flex;gap:2px;
+  background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;
+}
+.view-toggle button{
+  background:none;border:none;color:var(--text-dim);cursor:pointer;
+  width:32px;height:24px;border-radius:6px;display:grid;place-items:center;
+  transition:background .15s,color .15s;
+}
+.view-toggle button:hover{color:var(--text)}
+.view-toggle button.active{background:#232A3A;color:var(--heading)}
+.view-toggle svg{width:15px;height:15px}
+.view[hidden]{display:none}
+
+/* ---- eye (preview) views ---- */
+.eye-body{padding:26px 24px;font-family:var(--body)}
+.eye-profile{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.avatar{
+  width:58px;height:58px;border-radius:14px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(255,180,84,.18),rgba(89,194,255,.14));
+  border:1px solid var(--line);
+  font-family:var(--display);font-weight:800;color:var(--amber);font-size:1.25rem;letter-spacing:.02em;
+}
+.eye-profile h3{font-family:var(--display);font-weight:800;color:var(--heading);font-size:1.45rem;letter-spacing:-.02em;line-height:1.1}
+.eye-role{font-family:var(--mono);font-size:.8rem;color:var(--teal);margin-top:-8px}
+.eye-rows{display:grid;gap:9px;width:100%}
+.eye-row{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.eye-key{font-family:var(--mono);font-size:.72rem;color:var(--text-dim);min-width:96px;text-transform:uppercase;letter-spacing:.1em}
+.eye-val{font-size:.94rem;color:var(--heading)}
+.eye-chips{display:flex;flex-wrap:wrap;gap:7px}
+.eye-badge{
+  font-family:var(--mono);font-size:.72rem;color:var(--green);
+  border:1px solid rgba(170,217,76,.35);background:rgba(170,217,76,.08);
+  padding:4px 12px;border-radius:99px;display:inline-flex;align-items:center;gap:8px;
+}
+.eye-badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green)}
+.skill-groups{display:grid;gap:18px}
+.skill-group .eye-key{display:block;margin-bottom:8px;min-width:0}
+
+/* ============ sections ============ */
+section{padding:clamp(56px,8vw,104px) 0}
+.sec-label{
+  font-family:var(--mono);font-size:.875rem;color:var(--text-dim);margin-bottom:14px;display:block;
+}
+.sec-label b{color:var(--green);font-weight:400}
+h2{
+  font-family:var(--display);font-weight:800;color:var(--heading);
+  font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.025em;line-height:1.08;
+  margin-bottom:clamp(32px,5vw,52px);
+}
+
+/* reveal on scroll */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+  .cursor,.eyebrow::before{animation:none}
+}
+
+/* ============ experience timeline ============ */
+.timeline{position:relative;padding-left:34px}
+.timeline::before{
+  content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;
+  background:linear-gradient(var(--amber),var(--line) 70%);
+}
+.job{position:relative;padding-bottom:clamp(36px,5vw,52px)}
+.job:last-child{padding-bottom:0}
+.job::before{
+  content:"";position:absolute;left:-34px;top:7px;width:16px;height:16px;border-radius:50%;
+  background:var(--bg);border:3px solid var(--amber);
+}
+.job-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin-bottom:6px}
+.job h3{font-family:var(--display);font-weight:700;color:var(--heading);font-size:1.3rem;letter-spacing:-.01em}
+.job .org{color:var(--teal);font-weight:600}
+.job .when{font-family:var(--mono);font-size:.78rem;color:var(--text-dim);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+.job ul{list-style:none;margin-top:14px;display:grid;gap:10px}
+.job li{padding-left:22px;position:relative;font-size:.99rem}
+.job li::before{content:"›";position:absolute;left:2px;color:var(--amber);font-family:var(--mono)}
+
+/* ============ projects ============ */
+.proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+  padding:26px 24px;display:flex;flex-direction:column;gap:14px;
+  transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
+}
+.card:hover{transform:translateY(-5px);border-color:rgba(255,180,84,.45);box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.card-top{display:flex;align-items:center;justify-content:space-between}
+.card-top .folder{font-family:var(--mono);color:var(--amber);font-size:1.15rem}
+.card-top .kind{font-family:var(--mono);font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.12em}
+.card h3{font-family:var(--display);font-weight:700;color:var(--heading);font-size:1.25rem;letter-spacing:-.01em}
+.card p{font-size:.96rem;flex:1}
+.card .impact{font-size:.9rem;color:var(--green);font-family:var(--mono);font-size:.78rem}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{
+  font-family:var(--mono);font-size:.71rem;color:var(--teal);
+  background:rgba(89,194,255,.08);border:1px solid rgba(89,194,255,.18);
+  padding:3px 9px;border-radius:99px;
+}
+
+/* ============ skills as package.json ============ */
+.pkg{max-width:760px;margin:0 auto}
+.pkg .editor-body{min-height:0;font-size:clamp(.72rem,1.5vw,.875rem)}
+.pkg .row{display:block;white-space:pre-wrap;word-break:break-word}
+
+/* ============ education strip ============ */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.edu{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:24px;
+}
+.edu h3{font-family:var(--display);color:var(--heading);font-size:1.1rem;font-weight:700;margin-bottom:4px}
+.edu .when{font-family:var(--mono);font-size:.76rem;color:var(--text-dim)}
+.edu p{font-size:.95rem;margin-top:6px}
+
+/* ============ contact ============ */
+.contact{
+  text-align:center;
+  border-top:1px solid var(--line);
+  background:linear-gradient(180deg,transparent,rgba(255,180,84,.04));
+}
+.contact h2{margin-bottom:18px}
+.contact p{max-width:52ch;margin:0 auto 36px}
+.contact-links{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+.contact-links a{
+  font-family:var(--mono);font-size:.84rem;color:var(--text);
+  border:1px solid var(--line);padding:10px 18px;border-radius:10px;background:var(--surface);
+  transition:border-color .15s,color .15s;
+}
+.contact-links a:hover{border-color:var(--teal);color:var(--teal)}
+
+footer{border-top:1px solid var(--line);padding:26px 0;text-align:center}
+footer p{font-family:var(--mono);font-size:.76rem;color:var(--text-dim)}
+footer b{color:var(--amber);font-weight:400}
+
+/* ============ responsive ============ */
+@media (max-width:920px){
+  .hero-grid{grid-template-columns:1fr;gap:44px}
+}
+@media (max-width:680px){
+  .nav-links{
+    position:absolute;top:64px;left:0;right:0;
+    flex-direction:column;gap:0;background:rgba(11,14,20,.97);
+    border-bottom:1px solid var(--line);display:none;
+  }
+  .nav-links.open{display:flex}
+  .nav-links li{border-top:1px solid var(--line)}
+  .nav-links a{display:block;padding:16px 24px}
+  .menu-btn{display:block}
+  .proj-grid{grid-template-columns:1fr}
+  .edu-grid{grid-template-columns:1fr}
+  .timeline{padding-left:28px}
+  .job::before{left:-28px}
+  body{font-size:1rem}
+}
+</style>
+</head>
+<body>
+<div class="backdrop" aria-hidden="true"></div>
+
+<nav>
+  <div class="wrap nav-inner">
+    <a class="logo" href="#top" aria-label="Home">chandu<span>.</span>dev</a>
+    <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="navLinks">menu</button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#experience">.experience()</a></li>
+      <li><a href="#projects">.projects()</a></li>
+      <li><a href="#skills">.skills()</a></li>
+      <li><a href="#contact">.contact()</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">available for opportunities</span>
+      <h1>Chandu builds the <em>whole stack</em> — API to pixel.</h1>
+      <p class="hero-sub">
+        Full-stack engineer with <strong>3+ years</strong> shipping scalable backends in
+        <strong>Node.js &amp; NestJS</strong> and responsive frontends in
+        <strong>Angular &amp; React</strong> — for healthcare, fintech and e-commerce products.
+      </p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#projects">view projects →</a>
+        <a class="btn btn-ghost" href="mailto:chanduchitturiofficial@gmail.com">get in touch</a>
+      </div>
+    </div>
+
+    <div class="editor reveal" aria-label="Code snippet introducing Chandu">
+      <div class="editor-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="editor-tab"><b>chandu.ts</b> — portfolio</span>
+        <div class="view-toggle" role="group" aria-label="Switch between preview and code view">
+          <button type="button" data-view="eye" aria-label="Preview view" title="Preview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button type="button" data-view="code" class="active" aria-label="Code view" title="Code">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="view view-code">
+        <pre class="editor-body" id="typed" aria-hidden="true"></pre>
+      </div>
+      <div class="view view-eye eye-body" hidden>
+        <div class="eye-profile">
+          <div class="avatar">CC</div>
+          <h3>Chandu Chitturi</h3>
+          <p class="eye-role">Full-Stack Engineer</p>
+          <div class="eye-rows">
+            <div class="eye-row"><span class="eye-key">stack</span>
+              <span class="eye-chips"><span class="tag">Node.js</span><span class="tag">NestJS</span><span class="tag">Angular</span><span class="tag">React</span></span>
+            </div>
+            <div class="eye-row"><span class="eye-key">experience</span><span class="eye-val">3+ years</span></div>
+            <div class="eye-row"><span class="eye-key">location</span><span class="eye-val">Hyderabad, IN</span></div>
+          </div>
+          <span class="eye-badge">hireable: true</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="experience">
+  <div class="wrap">
+    <span class="sec-label"><b>// 01</b> where I've worked</span>
+    <h2 class="reveal">Experience</h2>
+    <div class="timeline">
+      <article class="job reveal">
+        <div class="job-head">
+          <h3>Software Engineer</h3>
+          <span class="org">EDVAK EHR</span>
+          <span class="when">Dec 2025 — Present</span>
+        </div>
+        <ul>
+          <li>Develop and maintain scalable APIs with Node.js &amp; Express, optimizing database interactions and response times.</li>
+          <li>Build dynamic, responsive UI components in Angular and React, consistent across devices and browsers.</li>
+          <li>Ship reusable, modular components and integrate REST APIs with auth, routing and state management.</li>
+          <li>Collaborate with UI/UX and QA teams, backing releases with unit and integration tests.</li>
+        </ul>
+      </article>
+
+      <article class="job reveal">
+        <div class="job-head">
+          <h3>Software Engineer</h3>
+          <span class="org">Amnet Digital</span>
+          <span class="when">Apr 2023 — Dec 2025</span>
+        </div>
+        <ul>
+          <li>Designed scalable NestJS microservices for a US healthcare platform with independent service deployment.</li>
+          <li>Implemented Redis-based inter-service communication and caching, cutting latency across services.</li>
+          <li>Built the billing module with Zift Payment Gateway — secure payments, invoicing and transaction tracking.</li>
+          <li>Optimized SQL queries and indexing across MSSQL / PostgreSQL / MySQL, reducing response times by up to 40%.</li>
+          <li>Managed Docker-based deployments across dev, staging and production environments.</li>
+        </ul>
+      </article>
+
+      <article class="job reveal">
+        <div class="job-head">
+          <h3>Trainee Software Engineer</h3>
+          <span class="org">Capgemini</span>
+          <span class="when">Mar 2022 — Jun 2022</span>
+        </div>
+        <ul>
+          <li>Built RESTful CRUD APIs with Spring Boot and PostgreSQL; styled React components for internal tools.</li>
+          <li>Learned end-to-end feature delivery, Git workflows and Agile ceremonies alongside senior developers.</li>
+        </ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="wrap">
+    <span class="sec-label"><b>// 02</b> things I've shipped</span>
+    <h2 class="reveal">Projects</h2>
+    <div class="proj-grid">
+      <article class="card reveal">
+        <div class="card-top"><span class="folder">~/edvak-ehr</span><span class="kind">healthcare</span></div>
+        <h3>EDVAK EHR</h3>
+        <p>Microservices platform for US healthcare clients — modular NestJS services with independent deployment, Redis-based inter-service messaging &amp; caching, a billing module with Zift Payment Gateway, and Snowflake-powered analytics pipelines.</p>
+        <span class="impact">↓ latency via Redis caching across services</span>
+        <div class="tags">
+          <span class="tag">NestJS</span><span class="tag">Redis</span><span class="tag">MongoDB</span><span class="tag">Snowflake</span><span class="tag">Angular</span><span class="tag">Docker</span>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top"><span class="folder">~/swift-insights</span><span class="kind">backend platform</span></div>
+        <h3>Swift Insights</h3>
+        <p>High-traffic REST API platform built on Node.js &amp; Express — JWT auth with role-based access control, Redis caching, file uploads, emails &amp; cron jobs, and Dockerized deployments across dev, staging and production.</p>
+        <span class="impact">↑ SQL response times improved up to 40% via indexing</span>
+        <div class="tags">
+          <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">PostgreSQL</span><span class="tag">MSSQL</span><span class="tag">MySQL</span><span class="tag">Docker</span>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top"><span class="folder">~/levata-insights</span><span class="kind">fintech</span></div>
+        <h3>Levata Insights</h3>
+        <p>Interactive financial dashboards with real-time Plotly.js visualizations, accordion data tables with sorting &amp; filtering, NgRx state management, and JWT role-based access.</p>
+        <span class="impact">↓ initial load time via lazy-loaded modules</span>
+        <div class="tags">
+          <span class="tag">Angular</span><span class="tag">Plotly.js</span><span class="tag">NgRx</span><span class="tag">RxJS</span><span class="tag">Material UI</span>
+        </div>
+      </article>
+
+      <article class="card reveal">
+        <div class="card-top"><span class="folder">~/irm-maclaren</span><span class="kind">e-commerce</span></div>
+        <h3>IRM — Maclaren</h3>
+        <p>E-commerce platform for curated digital collections — SEO-optimized SSR pages in Next.js, scalable Node.js + Spryker services for catalog and CMS-driven content delivery.</p>
+        <span class="impact">↑ SEO &amp; performance with server-side rendering</span>
+        <div class="tags">
+          <span class="tag">Next.js</span><span class="tag">Node.js</span><span class="tag">Spryker</span><span class="tag">TypeScript</span><span class="tag">SCSS</span>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="wrap">
+    <span class="sec-label"><b>// 03</b> the toolbox</span>
+    <h2 class="reveal">Skills</h2>
+    <div class="editor pkg reveal" aria-label="Skills listed as a package.json file">
+      <div class="editor-bar">
+        <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="editor-tab"><b>package.json</b></span>
+        <div class="view-toggle" role="group" aria-label="Switch between preview and code view">
+          <button type="button" data-view="eye" aria-label="Preview view" title="Preview">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+          <button type="button" data-view="code" class="active" aria-label="Code view" title="Code">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="view view-code">
+      <pre class="editor-body"><span class="row"><span class="tk-pun">{</span></span><span class="row">  <span class="tk-prop">"name"</span><span class="tk-pun">:</span> <span class="tk-str">"chandu-chitturi"</span><span class="tk-pun">,</span></span><span class="row">  <span class="tk-prop">"version"</span><span class="tk-pun">:</span> <span class="tk-str">"3.2.0"</span><span class="tk-pun">,</span>  <span class="tk-pun">// years of experience</span></span><span class="row">  <span class="tk-prop">"dependencies"</span><span class="tk-pun">: {</span></span><span class="row">    <span class="tk-prop">"frontend"</span><span class="tk-pun">:</span> <span class="tk-pun">[</span><span class="tk-str">"Angular"</span><span class="tk-pun">,</span> <span class="tk-str">"React"</span><span class="tk-pun">,</span> <span class="tk-str">"TypeScript"</span><span class="tk-pun">,</span> <span class="tk-str">"Next.js"</span><span class="tk-pun">,</span> <span class="tk-str">"Material UI"</span><span class="tk-pun">,</span> <span class="tk-str">"Plotly.js"</span><span class="tk-pun">],</span></span><span class="row">    <span class="tk-prop">"backend"</span><span class="tk-pun">:</span> <span class="tk-pun">[</span><span class="tk-str">"Node.js"</span><span class="tk-pun">,</span> <span class="tk-str">"Express"</span><span class="tk-pun">,</span> <span class="tk-str">"NestJS"</span><span class="tk-pun">,</span> <span class="tk-str">"Spring Boot"</span><span class="tk-pun">,</span> <span class="tk-str">"REST APIs"</span><span class="tk-pun">],</span></span><span class="row">    <span class="tk-prop">"databases"</span><span class="tk-pun">:</span> <span class="tk-pun">[</span><span class="tk-str">"PostgreSQL"</span><span class="tk-pun">,</span> <span class="tk-str">"MSSQL"</span><span class="tk-pun">,</span> <span class="tk-str">"MySQL"</span><span class="tk-pun">,</span> <span class="tk-str">"MongoDB"</span><span class="tk-pun">,</span> <span class="tk-str">"Redis"</span><span class="tk-pun">,</span> <span class="tk-str">"Snowflake"</span><span class="tk-pun">],</span></span><span class="row">    <span class="tk-prop">"tooling"</span><span class="tk-pun">:</span> <span class="tk-pun">[</span><span class="tk-str">"Docker"</span><span class="tk-pun">,</span> <span class="tk-str">"Git"</span><span class="tk-pun">,</span> <span class="tk-str">"SonarQube"</span><span class="tk-pun">,</span> <span class="tk-str">"Postman"</span><span class="tk-pun">,</span> <span class="tk-str">"AWS"</span><span class="tk-pun">]</span></span><span class="row">  <span class="tk-pun">},</span></span><span class="row">  <span class="tk-prop">"security"</span><span class="tk-pun">:</span> <span class="tk-pun">[</span><span class="tk-str">"JWT Auth"</span><span class="tk-pun">,</span> <span class="tk-str">"RBAC"</span><span class="tk-pun">,</span> <span class="tk-str">"Protected Routes"</span><span class="tk-pun">],</span></span><span class="row">  <span class="tk-prop">"scripts"</span><span class="tk-pun">: {</span> <span class="tk-prop">"contact"</span><span class="tk-pun">:</span> <span class="tk-str">"mailto:chanduchitturiofficial@gmail.com"</span> <span class="tk-pun">}</span></span><span class="row"><span class="tk-pun">}</span></span></pre>
+      </div>
+      <div class="view view-eye eye-body" hidden>
+        <div class="skill-groups">
+          <div class="skill-group">
+            <span class="eye-key">frontend</span>
+            <span class="eye-chips"><span class="tag">Angular</span><span class="tag">React</span><span class="tag">TypeScript</span><span class="tag">Next.js</span><span class="tag">Material UI</span><span class="tag">Plotly.js</span></span>
+          </div>
+          <div class="skill-group">
+            <span class="eye-key">backend</span>
+            <span class="eye-chips"><span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">NestJS</span><span class="tag">Spring Boot</span><span class="tag">REST APIs</span></span>
+          </div>
+          <div class="skill-group">
+            <span class="eye-key">databases</span>
+            <span class="eye-chips"><span class="tag">PostgreSQL</span><span class="tag">MSSQL</span><span class="tag">MySQL</span><span class="tag">MongoDB</span><span class="tag">Redis</span><span class="tag">Snowflake</span></span>
+          </div>
+          <div class="skill-group">
+            <span class="eye-key">tooling</span>
+            <span class="eye-chips"><span class="tag">Docker</span><span class="tag">Git</span><span class="tag">SonarQube</span><span class="tag">Postman</span><span class="tag">AWS</span></span>
+          </div>
+          <div class="skill-group">
+            <span class="eye-key">security</span>
+            <span class="eye-chips"><span class="tag">JWT Auth</span><span class="tag">RBAC</span><span class="tag">Protected Routes</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="wrap">
+    <span class="sec-label"><b>// 04</b> the foundation</span>
+    <h2 class="reveal">Education</h2>
+    <div class="edu-grid">
+      <article class="edu reveal">
+        <h3>B.Tech — Mechanical Engineering</h3>
+        <span class="when">2019 — 2022</span>
+        <p>Vishnu Institute of Technology, Bhimavaram</p>
+      </article>
+      <article class="edu reveal">
+        <h3>Diploma — Mechanical Engineering</h3>
+        <span class="when">2016 — 2019</span>
+        <p>COL. D.S. Raju Polytechnic, Poduru</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="contact" class="contact">
+  <div class="wrap">
+    <span class="sec-label"><b>// 05</b> let's build something</span>
+    <h2 class="reveal">npm run contact</h2>
+    <p class="reveal">Open to full-stack roles and interesting problems. The fastest way to reach me is email — I usually reply within a day.</p>
+    <a class="btn btn-primary reveal" href="mailto:chanduchitturiofficial@gmail.com">chanduchitturiofficial@gmail.com</a>
+    <div class="contact-links reveal">
+      <a href="https://www.linkedin.com/in/chandu-chitturi-60ba63256" target="_blank" rel="noopener">linkedin ↗</a>
+      <a href="https://github.com/ChanduChitturiGit" target="_blank" rel="noopener">github ↗</a>
+      <a href="tel:+917032320362">+91 70323 20362</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>built with <b>&lt;/&gt;</b> by Chandu Chitturi · Hyderabad, IN</p>
+</footer>
+
+<script>
+/* ---- mobile menu ---- */
+const menuBtn=document.getElementById('menuBtn');
+const navLinks=document.getElementById('navLinks');
+menuBtn.addEventListener('click',()=>{
+  const open=navLinks.classList.toggle('open');
+  menuBtn.setAttribute('aria-expanded',open);
+});
+navLinks.addEventListener('click',e=>{
+  if(e.target.tagName==='A'){navLinks.classList.remove('open');menuBtn.setAttribute('aria-expanded','false');}
+});
+
+/* ---- scroll reveal ---- */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---- code / eye view toggle (works for every editor panel) ---- */
+document.querySelectorAll('.editor').forEach(ed=>{
+  const btns=ed.querySelectorAll('.view-toggle button');
+  if(!btns.length)return;
+  btns.forEach(btn=>btn.addEventListener('click',()=>{
+    btns.forEach(b=>{
+      const on=b===btn;
+      b.classList.toggle('active',on);
+      b.setAttribute('aria-pressed',on);
+    });
+    const v=btn.dataset.view;
+    ed.querySelector('.view-code').hidden=(v!=='code');
+    ed.querySelector('.view-eye').hidden=(v!=='eye');
+  }));
+});
+
+/* ---- typed editor hero ---- */
+const lines=[
+  [['kw','const '],['var','developer'],['pun',' = {']],
+  [['pun','  '],['prop','name'],['pun',': '],['str','"Chandu Chitturi"'],['pun',',']],
+  [['pun','  '],['prop','role'],['pun',': '],['str','"Full-Stack Engineer"'],['pun',',']],
+  [['pun','  '],['prop','stack'],['pun',': ['],['str','"Node.js"'],['pun',', '],['str','"NestJS"'],['pun',', '],['str','"Angular"'],['pun',', '],['str','"React"'],['pun','],']],
+  [['pun','  '],['prop','experience'],['pun',': '],['str','"3+ years"'],['pun',',']],
+  [['pun','  '],['prop','location'],['pun',': '],['str','"Hyderabad, IN"'],['pun',',']],
+  [['pun','  '],['prop','hireable'],['pun',': '],['bool','true']],
+  [['pun','};']]
+];
+const typed=document.getElementById('typed');
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function renderInstant(){
+  typed.innerHTML=lines.map((l,i)=>
+    '<span class="ln">'+(i+1)+'</span>'+l.map(t=>'<span class="tk-'+t[0]+'">'+escapeHtml(t[1])+'</span>').join('')
+  ).join('\n');
+}
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+
+if(reduce){renderInstant();}
+else{
+  let li=0,ti=0,ci=0,out='';
+  const cur='<span class="cursor"></span>';
+  function tick(){
+    if(li>=lines.length){typed.innerHTML=out+cur;return;}
+    if(ti===0&&ci===0){out+=(li>0?'\n':'')+'<span class="ln">'+(li+1)+'</span>';}
+    const tok=lines[li][ti];
+    const ch=tok[1][ci];
+    // build current partial token
+    if(ci===0)out+='<span class="tk-'+tok[0]+'">';
+    out+=escapeHtml(ch);
+    ci++;
+    if(ci>=tok[1].length){out+='</span>';ci=0;ti++;}
+    if(ti>=lines[li].length){ti=0;li++;}
+    typed.innerHTML=out+(li<lines.length?cur:cur);
+    setTimeout(tick, 18+Math.random()*30);
+  }
+  setTimeout(tick,350);
+}
+</script>
+</body>
+</html>
