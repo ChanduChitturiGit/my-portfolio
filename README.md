@@ -10,7 +10,6 @@ Summary
 Contact
 - Email: chanduchitturiofficial@gmail.com
 - LinkedIn: https://www.linkedin.com/in/chandu-chitturi-60ba63256
-- GitHub: https://github.com/ChanduChitturiGit
 
 Tech stack (high level)
 - Frontend: Angular, React, TypeScript, Next.js, Material UI, Plotly.js
