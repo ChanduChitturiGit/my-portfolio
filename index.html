@@ -213,25 +213,71 @@ h2{
 .job li::before{content:"›";position:absolute;left:2px;color:var(--amber);font-family:var(--mono)}
 
 /* ============ projects ============ */
+.proj-section{position:relative;overflow:hidden}
+#proj-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.55;pointer-events:none}
+.proj-section .wrap{position:relative;z-index:1}
 .proj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
 .card{
   background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
-  padding:26px 24px;display:flex;flex-direction:column;gap:14px;
+  display:flex;flex-direction:column;
+  overflow:hidden;
   transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease;
 }
-.card:hover{transform:translateY(-5px);border-color:rgba(255,180,84,.45);box-shadow:0 18px 44px rgba(0,0,0,.45)}
-.card-top{display:flex;align-items:center;justify-content:space-between}
-.card-top .folder{font-family:var(--mono);color:var(--amber);font-size:1.15rem}
-.card-top .kind{font-family:var(--mono);font-size:.7rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:.12em}
+.card:hover{transform:translateY(-5px);border-color:var(--ac);box-shadow:0 18px 44px rgba(0,0,0,.5)}
+
+/* visual header tile */
+.card-visual{
+  position:relative;height:128px;
+  display:grid;place-items:center;
+  background:
+    radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--ac) 16%, transparent), transparent 70%),
+    var(--surface-2);
+  border-bottom:1px solid var(--line);
+  overflow:hidden;
+}
+.card-visual::before{
+  content:"";position:absolute;inset:0;
+  background-image:
+    linear-gradient(color-mix(in srgb,var(--ac) 9%,transparent) 1px,transparent 1px),
+    linear-gradient(90deg,color-mix(in srgb,var(--ac) 9%,transparent) 1px,transparent 1px);
+  background-size:22px 22px;
+  mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000,transparent 75%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 80% at 50% 50%,#000,transparent 75%);
+}
+.card-visual svg{position:relative;width:62px;height:62px;color:var(--ac);overflow:visible}
+.card-visual .kind{
+  position:absolute;top:12px;right:14px;
+  font-family:var(--mono);font-size:.66rem;color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:.14em;
+}
+.card-visual .folder{
+  position:absolute;top:12px;left:14px;
+  font-family:var(--mono);font-size:.74rem;color:var(--ac);opacity:.85;
+}
+.card-inner{padding:24px;display:flex;flex-direction:column;gap:13px;flex:1}
 .card h3{font-family:var(--display);font-weight:700;color:var(--heading);font-size:1.25rem;letter-spacing:-.01em}
 .card p{font-size:.96rem;flex:1}
-.card .impact{font-size:.9rem;color:var(--green);font-family:var(--mono);font-size:.78rem}
+.card .impact{color:var(--green);font-family:var(--mono);font-size:.78rem}
 .tags{display:flex;flex-wrap:wrap;gap:7px}
 .tag{
   font-family:var(--mono);font-size:.71rem;color:var(--teal);
   background:rgba(89,194,255,.08);border:1px solid rgba(89,194,255,.18);
   padding:3px 9px;border-radius:99px;
 }
+
+/* animated visual strokes (draw + pulse on hover) */
+.v-draw{stroke-dasharray:var(--len,300);stroke-dashoffset:var(--len,300);animation:draw 1.6s ease forwards}
+.card:hover .v-draw{animation:draw 1.1s ease forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.card:hover .v-bar{animation:grow .5s ease backwards}
+.card:hover .v-bar:nth-child(2){animation-delay:.05s}
+.card:hover .v-bar:nth-child(3){animation-delay:.1s}
+.card:hover .v-bar:nth-child(4){animation-delay:.15s}
+@keyframes grow{from{transform:scaleY(0)}}
+.v-bar{transform-origin:bottom;transform-box:fill-box}
+.card:hover .v-spin{animation:vspin 9s linear infinite}
+@keyframes vspin{to{transform:rotate(360deg)}transform-box:fill-box}
+.v-spin{transform-origin:center;transform-box:fill-box}
 
 /* ============ skills as package.json ============ */
 .pkg{max-width:760px;margin:0 auto}
@@ -318,6 +364,10 @@ footer b{color:var(--amber);font-weight:400}
       <div class="cta-row">
         <a class="btn btn-primary" href="#projects">view projects →</a>
         <a class="btn btn-ghost" href="mailto:chanduchitturiofficial@gmail.com">get in touch</a>
+        <a class="btn btn-ghost btn-resume" href="Chandu_Chitturi_Resume.pdf" download>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          download résumé
+        </a>
       </div>
     </div>
 
@@ -406,48 +456,92 @@ footer b{color:var(--amber);font-weight:400}
   </div>
 </section>
 
-<section id="projects">
+<section id="projects" class="proj-section">
+  <canvas id="proj-canvas" aria-hidden="true"></canvas>
   <div class="wrap">
     <span class="sec-label"><b>// 02</b> things I've shipped</span>
     <h2 class="reveal">Projects</h2>
     <div class="proj-grid">
-      <article class="card reveal">
-        <div class="card-top"><span class="folder">~/edvak-ehr</span><span class="kind">healthcare</span></div>
-        <h3>EDVAK EHR</h3>
-        <p>Microservices platform for US healthcare clients — modular NestJS services with independent deployment, Redis-based inter-service messaging &amp; caching, a billing module with Zift Payment Gateway, and Snowflake-powered analytics pipelines.</p>
-        <span class="impact">↓ latency via Redis caching across services</span>
-        <div class="tags">
-          <span class="tag">NestJS</span><span class="tag">Redis</span><span class="tag">MongoDB</span><span class="tag">Snowflake</span><span class="tag">Angular</span><span class="tag">Docker</span>
+      <article class="card reveal" style="--ac:#F07178">
+        <div class="card-visual" aria-hidden="true">
+          <span class="folder">~/edvak-ehr</span><span class="kind">healthcare</span>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <rect class="v-spin" x="14" y="14" width="36" height="36" rx="9" opacity=".25"/>
+            <path class="v-draw" style="--len:120" d="M6 34h10l5-12 7 22 6-16 4 6h20"/>
+            <circle cx="44" cy="34" r="2.6" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="card-inner">
+          <h3>EDVAK EHR</h3>
+          <p>Microservices platform for US healthcare clients — modular NestJS services with independent deployment, Redis-based inter-service messaging &amp; caching, a billing module with Zift Payment Gateway, and Snowflake-powered analytics pipelines.</p>
+          <span class="impact">↓ latency via Redis caching across services</span>
+          <div class="tags">
+            <span class="tag">NestJS</span><span class="tag">Redis</span><span class="tag">MongoDB</span><span class="tag">Snowflake</span><span class="tag">Angular</span><span class="tag">Docker</span>
+          </div>
         </div>
       </article>
 
-      <article class="card reveal">
-        <div class="card-top"><span class="folder">~/swift-insights</span><span class="kind">backend platform</span></div>
-        <h3>Swift Insights</h3>
-        <p>High-traffic REST API platform built on Node.js &amp; Express — JWT auth with role-based access control, Redis caching, file uploads, emails &amp; cron jobs, and Dockerized deployments across dev, staging and production.</p>
-        <span class="impact">↑ SQL response times improved up to 40% via indexing</span>
-        <div class="tags">
-          <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">PostgreSQL</span><span class="tag">MSSQL</span><span class="tag">MySQL</span><span class="tag">Docker</span>
+      <article class="card reveal" style="--ac:#FFB454">
+        <div class="card-visual" aria-hidden="true">
+          <span class="folder">~/swift-insights</span><span class="kind">backend platform</span>
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <rect class="v-draw" style="--len:150" x="14" y="12" width="36" height="13" rx="3"/>
+            <rect class="v-draw" style="--len:150" x="14" y="29" width="36" height="13" rx="3" opacity=".7"/>
+            <rect class="v-draw" style="--len:150" x="14" y="46" width="36" height="13" rx="3" opacity=".45"/>
+            <circle cx="21" cy="18.5" r="1.8" fill="currentColor" stroke="none"/>
+            <circle cx="21" cy="35.5" r="1.8" fill="currentColor" stroke="none"/>
+            <circle cx="21" cy="52.5" r="1.8" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
+        <div class="card-inner">
+          <h3>Swift Insights</h3>
+          <p>High-traffic REST API platform built on Node.js &amp; Express — JWT auth with role-based access control, Redis caching, file uploads, emails &amp; cron jobs, and Dockerized deployments across dev, staging and production.</p>
+          <span class="impact">↑ SQL response times improved up to 40% via indexing</span>
+          <div class="tags">
+            <span class="tag">Node.js</span><span class="tag">Express</span><span class="tag">PostgreSQL</span><span class="tag">MSSQL</span><span class="tag">MySQL</span><span class="tag">Docker</span>
+          </div>
         </div>
       </article>
 
-      <article class="card reveal">
-        <div class="card-top"><span class="folder">~/levata-insights</span><span class="kind">fintech</span></div>
-        <h3>Levata Insights</h3>
-        <p>Interactive financial dashboards with real-time Plotly.js visualizations, accordion data tables with sorting &amp; filtering, NgRx state management, and JWT role-based access.</p>
-        <span class="impact">↓ initial load time via lazy-loaded modules</span>
-        <div class="tags">
-          <span class="tag">Angular</span><span class="tag">Plotly.js</span><span class="tag">NgRx</span><span class="tag">RxJS</span><span class="tag">Material UI</span>
+      <article class="card reveal" style="--ac:#59C2FF">
+        <div class="card-visual" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="10" y1="54" x2="56" y2="54" opacity=".4"/>
+            <rect class="v-bar" x="14" y="34" width="7" height="20" rx="2" fill="currentColor" stroke="none" opacity=".55"/>
+            <rect class="v-bar" x="25" y="24" width="7" height="30" rx="2" fill="currentColor" stroke="none" opacity=".7"/>
+            <rect class="v-bar" x="36" y="40" width="7" height="14" rx="2" fill="currentColor" stroke="none" opacity=".55"/>
+            <rect class="v-bar" x="47" y="18" width="7" height="36" rx="2" fill="currentColor" stroke="none"/>
+            <path class="v-draw" style="--len:90" d="M17 30l11-8 11 10 11-16"/>
+          </svg>
+          <span class="folder">~/levata-insights</span><span class="kind">fintech</span>
+        </div>
+        <div class="card-inner">
+          <h3>Levata Insights</h3>
+          <p>Interactive financial dashboards with real-time Plotly.js visualizations, accordion data tables with sorting &amp; filtering, NgRx state management, and JWT role-based access.</p>
+          <span class="impact">↓ initial load time via lazy-loaded modules</span>
+          <div class="tags">
+            <span class="tag">Angular</span><span class="tag">Plotly.js</span><span class="tag">NgRx</span><span class="tag">RxJS</span><span class="tag">Material UI</span>
+          </div>
         </div>
       </article>
 
-      <article class="card reveal">
-        <div class="card-top"><span class="folder">~/irm-maclaren</span><span class="kind">e-commerce</span></div>
-        <h3>IRM — Maclaren</h3>
-        <p>E-commerce platform for curated digital collections — SEO-optimized SSR pages in Next.js, scalable Node.js + Spryker services for catalog and CMS-driven content delivery.</p>
-        <span class="impact">↑ SEO &amp; performance with server-side rendering</span>
-        <div class="tags">
-          <span class="tag">Next.js</span><span class="tag">Node.js</span><span class="tag">Spryker</span><span class="tag">TypeScript</span><span class="tag">SCSS</span>
+      <article class="card reveal" style="--ac:#AAD94C">
+        <div class="card-visual" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path class="v-draw" style="--len:80" d="M16 22h32l-3 28a4 4 0 0 1-4 3.5H23a4 4 0 0 1-4-3.5z"/>
+            <path class="v-draw" style="--len:60" d="M24 22a8 8 0 0 1 16 0"/>
+            <circle cx="26" cy="34" r="2" fill="currentColor" stroke="none"/>
+            <circle cx="38" cy="34" r="2" fill="currentColor" stroke="none"/>
+          </svg>
+          <span class="folder">~/irm-maclaren</span><span class="kind">e-commerce</span>
+        </div>
+        <div class="card-inner">
+          <h3>IRM — Maclaren</h3>
+          <p>E-commerce platform for curated digital collections — SEO-optimized SSR pages in Next.js, scalable Node.js + Spryker services for catalog and CMS-driven content delivery.</p>
+          <span class="impact">↑ SEO &amp; performance with server-side rendering</span>
+          <div class="tags">
+            <span class="tag">Next.js</span><span class="tag">Node.js</span><span class="tag">Spryker</span><span class="tag">TypeScript</span><span class="tag">SCSS</span>
+          </div>
         </div>
       </article>
     </div>
@@ -530,6 +624,7 @@ footer b{color:var(--amber);font-weight:400}
     <div class="contact-links reveal">
       <a href="https://www.linkedin.com/in/chandu-chitturi-60ba63256" target="_blank" rel="noopener">linkedin ↗</a>
       <a href="https://github.com/ChanduChitturiGit" target="_blank" rel="noopener">github ↗</a>
+      <a href="Chandu_Chitturi_Resume.pdf" download>résumé ↓</a>
       <a href="tel:+917032320362">+91 70323 20362</a>
     </div>
   </div>
@@ -540,6 +635,7 @@ footer b{color:var(--amber);font-weight:400}
   <p>built with <b>&lt;/&gt;</b> by Chandu Chitturi · Hyderabad, IN</p>
 </footer>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 /* ---- mobile menu ---- */
 const menuBtn=document.getElementById('menuBtn');
@@ -615,6 +711,75 @@ else{
   }
   setTimeout(tick,350);
 }
+
+/* ---- three.js ambient wireframe backdrop (projects section) ---- */
+(function(){
+  if(reduce || typeof THREE==='undefined')return;
+  const canvas=document.getElementById('proj-canvas');
+  const section=document.getElementById('projects');
+  if(!canvas||!section)return;
+
+  const scene=new THREE.Scene();
+  const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+  function size(){
+    const w=section.clientWidth,h=section.clientHeight;
+    renderer.setSize(w,h,false);
+    cam.aspect=w/h;cam.updateProjectionMatrix();
+  }
+  const cam=new THREE.PerspectiveCamera(55,1,0.1,100);
+  cam.position.z=18;
+
+  const colors=[0xFFB454,0x59C2FF,0xAAD94C,0xD2A6FF,0xF07178];
+  const shapes=[];
+  const geoms=[
+    new THREE.IcosahedronGeometry(2.1,0),
+    new THREE.TorusGeometry(1.7,0.55,8,16),
+    new THREE.OctahedronGeometry(2,0),
+    new THREE.DodecahedronGeometry(2,0),
+    new THREE.TetrahedronGeometry(2.3,0)
+  ];
+  const COUNT=9;
+  for(let i=0;i<COUNT;i++){
+    const g=geoms[i%geoms.length];
+    const mat=new THREE.MeshBasicMaterial({color:colors[i%colors.length],wireframe:true,transparent:true,opacity:0.5});
+    const m=new THREE.Mesh(g,mat);
+    m.position.set((Math.random()-0.5)*30,(Math.random()-0.5)*16,(Math.random()-0.5)*10-2);
+    const s=0.6+Math.random()*0.9;m.scale.set(s,s,s);
+    m.userData={rx:(Math.random()-0.5)*0.004,ry:(Math.random()-0.5)*0.005,fy:Math.random()*Math.PI*2,fs:0.2+Math.random()*0.3,base:m.position.y};
+    scene.add(m);shapes.push(m);
+  }
+
+  let mx=0,my=0;
+  window.addEventListener('mousemove',e=>{
+    mx=(e.clientX/window.innerWidth-0.5);
+    my=(e.clientY/window.innerHeight-0.5);
+  },{passive:true});
+
+  let running=true;
+  const obs=new IntersectionObserver(es=>{running=es[0].isIntersecting;if(running)loop();},{threshold:0});
+  obs.observe(section);
+
+  const clock=new THREE.Clock();
+  function loop(){
+    if(!running)return;
+    requestAnimationFrame(loop);
+    const t=clock.getElapsedTime();
+    shapes.forEach(m=>{
+      m.rotation.x+=m.userData.rx;
+      m.rotation.y+=m.userData.ry;
+      m.position.y=m.userData.base+Math.sin(t*m.userData.fs+m.userData.fy)*0.8;
+    });
+    cam.position.x+=(mx*4-cam.position.x)*0.04;
+    cam.position.y+=(-my*2.4-cam.position.y)*0.04;
+    cam.lookAt(0,0,0);
+    renderer.render(scene,cam);
+  }
+  size();loop();
+  window.addEventListener('resize',size);
+})();
+
 </script>
 </body>
 </html>
